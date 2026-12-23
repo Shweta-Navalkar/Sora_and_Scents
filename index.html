@@ -113,14 +113,14 @@
   var DOMAIN = "docs" + "." + "google" + "." + "com";
   var SHEET_HOST = "https:" + SLASH + SLASH + DOMAIN + SLASH + "spreadsheets" + SLASH + "d" + SLASH + "e" + SLASH;
   var SHEET_ID = "2PACX-1vRrerC-J5CFno9wHYYhsiFvtTZTaiy6nrc-lW6bO3ttFFgKtRnChLFCWYB2PwdHq-bmSsebWPXeZgqi";
-  var SHEET_END = SLASH + "gviz" + SLASH + "tq?tqx=out:csv&gid=0";
+  var SHEET_END = SLASH + "pub?gid=0&single=true&output=csv";
 
   var STORE_CONFIG = {
     storeName: "Sora & Scents",
     whatsappNumber: "919820701276",
     displayPhone: "+91 98207 01276",
     upiId: "ssn.shweta@ptyes",
-    googleSheetCsvUrl: SHEET_HOST + SHEET_ID + SHEET_END,
+    googleSheetCsvUrl: "https:" + SLASH + SLASH + "api.allorigins.win" + SLASH + "raw?url=" + encodeURIComponent(SHEET_HOST + SHEET_ID + SHEET_END),
     maxProductsToLoad: 0,
     shippingMumbai: 50,
     shippingMaharashtra: 80,
