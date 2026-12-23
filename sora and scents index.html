@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sora &amp; Scents | Order Online</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --card: #ffffff;
+      --primary: #8c5a3c;
+      --accent: #25d366;
+      --text: #2c2420;
+      --muted: #6e6259;
+      --border: #e6dfd5;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    header { background: var(--card); padding: 20px; text-align: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+    header h1 { margin: 0; font-size: 1.4rem; color: var(--primary); }
+    header p { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
+    .container { max-width: 720px; margin: 0 auto; padding: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .card img { width: 100%; height: 180px; object-fit: cover; background: #eee; }
+    .card-body { padding: 12px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .card-title { font-weight: 600; font-size: 0.95rem; margin: 0 0 6px; }
+    .stock-tag { font-size: 0.75rem; color: #b45309; font-weight: 600; margin-bottom: 8px; }
+    .out-of-stock { color: #b91c1c; font-weight: 700; font-size: 0.85rem; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
+    .price { font-weight: 700; color: var(--primary); }
+    .qty-controls { display: flex; align-items: center; gap: 8px; }
+    .qty-btn { width: 28px; height: 28px; border: 1px solid var(--border); background: var(--bg); border-radius: 6px; font-weight: bold; cursor: pointer; }
+    .qty-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .checkout-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 24px; }
+    .checkout-box h2 { margin-top: 0; font-size: 1.15rem; color: var(--primary); }
+    .upi-banner { background: #f2ebe1; border: 1px dashed var(--primary); padding: 12px; border-radius: 8px; margin-bottom: 16px; font-size: 0.9rem; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+    .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; }
+    .price-breakdown { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 12px; font-size: 0.95rem; }
+    .price-row { display: flex; justify-content: space-between; margin-bottom: 6px; color: var(--muted); }
+    .total-bar { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 700; padding-top: 8px; border-top: 1px solid var(--border); margin-top: 8px; color: var(--text); }
+    .wa-btn { width: 100%; background: var(--accent); color: #fff; border: none; padding: 14px; font-size: 1rem; font-weight: 700; border-radius: 10px; cursor: pointer; margin-top: 12px; }
+    .empty-msg { color: var(--muted); font-size: 0.9rem; }
+    .zone-badge { font-size: 0.8rem; color: var(--primary); font-weight: 600; margin-top: 4px; }
+    .status-msg { text-align: center; padding: 30px; color: var(--muted); grid-column: 1 / -1; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1 id="store-name">Sora &amp; Scents</h1>
+  <p>Hand-poured scented candles • Shipping from Kandivali East, Mumbai</p>
+</header>
+
+<div class="container">
+  <div class="grid" id="product-grid">
+    <div class="status-msg">Loading candles from catalog...</div>
+  </div>
+
+  <div class="checkout-box">
+    <h2>Your Order &amp; Checkout</h2>
+    <div id="cart-summary" class="empty-msg">Your cart is empty. Add candles above to begin.</div>
+
+    <div class="form-group" style="margin-top: 16px;">
+      <label for="cust-pincode">Enter 6-Digit Postal Code to Calculate Shipping *</label>
+      <input type="text" id="cust-pincode" maxlength="6" placeholder="e.g., 400101" oninput="renderCart()" required />
+      <div id="shipping-zone-label" class="zone-badge"></div>
+    </div>
+
+    <div class="price-breakdown">
+      <div class="price-row">
+        <span>Items Subtotal:</span>
+        <span id="subtotal-price">Rs. 0/-</span>
+      </div>
+      <div class="price-row">
+        <span>Shipping Charge:</span>
+        <span id="shipping-price">Enter PIN code</span>
+      </div>
+      <div class="total-bar">
+        <span>Total Payable:</span>
+        <span id="total-price">Rs. 0/-</span>
+      </div>
+    </div>
+
+    <div class="upi-banner" style="margin-top: 16px;">
+      <strong>Payment via UPI:</strong><br/>
+      Pay to UPI ID: <strong id="display-upi">ssn.shweta@ptyes</strong><br/>
+      Or GPay / PhonePe / Paytm Number: <strong id="display-phone">+91 98207 01276</strong><br/>
+      <small>Pay the Total Payable amount above via UPI and share the payment screenshot on WhatsApp after sending your order.</small>
+    </div>
+
+    <div class="form-group">
+      <label for="cust-name">Full Name *</label>
+      <input type="text" id="cust-name" placeholder="John Doe" required />
+    </div>
+    <div class="form-group">
+      <label for="cust-phone">Phone Number *</label>
+      <input type="tel" id="cust-phone" placeholder="1234567890" required />
+    </div>
+    <div class="form-group">
+      <label for="cust-address">Full Delivery Address *</label>
+      <textarea id="cust-address" rows="3" placeholder="Room 1, Silver Apartments, Silver Road, Silver (East), Mumbai" required></textarea>
+    </div>
+
+    <button class="wa-btn" id="order-btn" onclick="sendToWhatsApp()">Order on WhatsApp</button>
+  </div>
+</div>
+
+<script>
+  var SLASH = String.fromCharCode(47);
+  var DOMAIN = "docs" + "." + "google" + "." + "com";
+  var SHEET_HOST = "https:" + SLASH + SLASH + DOMAIN + SLASH + "spreadsheets" + SLASH + "d" + SLASH + "e" + SLASH;
+  var SHEET_ID = "2PACX-1vRrerC-J5CFno9wHYYhsiFvtTZTaiy6nrc-lW6bO3ttFFgKtRnChLFCWYB2PwdHq-bmSsebWPXeZgqi";
+  var SHEET_END = SLASH + "pub?gid=0&single=true&output=csv";
+
+  var STORE_CONFIG = {
+    storeName: "Sora & Scents",
+    whatsappNumber: "919820701276",
+    displayPhone: "+91 98207 01276",
+    upiId: "ssn.shweta@ptyes",
+    googleSheetCsvUrl: SHEET_HOST + SHEET_ID + SHEET_END,
+    maxProductsToLoad: 0,
+    shippingMumbai: 50,
+    shippingMaharashtra: 80,
+    shippingRestOfIndia: 120,
+    freeShippingAbove: 799
+  };
+
+  var PRODUCTS = new Array();
+  var cart = {};
+
+  document.getElementById("store-name").textContent = STORE_CONFIG.storeName;
+  document.getElementById("display-upi").textContent = STORE_CONFIG.upiId;
+  document.getElementById("display-phone").textContent = STORE_CONFIG.displayPhone;
+
+  function parseCSVRow(row) {
+    var result = new Array();
+    var current = "";
+    var inQuotes = false;
+    for (var i = 0; i < row.length; i++) {
+      var char = row.charAt(i);
+      if (char === '"') {
+        inQuotes = !inQuotes;
+      } else if (char === "," && !inQuotes) {
+        result.push(current.trim());
+        current = "";
+      } else {
+        current += char;
+      }
+    }
+    result.push(current.trim());
+    return result;
+  }
+
+  async function loadProductsFromSheet() {
+    var grid = document.getElementById("product-grid");
+    try {
+      var response = await fetch(STORE_CONFIG.googleSheetCsvUrl);
+      if (!response.ok) throw new Error("Network error");
+      var csvText = await response.text();
+      var rows = csvText.split(/\r?\n/).filter(function(r) { return r.trim() !== ""; });
+
+      var dataRows = rows.slice(1);
+      if (STORE_CONFIG.maxProductsToLoad > 0) {
+        dataRows = dataRows.slice(0, STORE_CONFIG.maxProductsToLoad);
+      }
+
+      var loaded = new Array();
+      dataRows.forEach(function(row) {
+        var cols = parseCSVRow(row);
+        if (cols[0] && cols[1] && cols[2]) {
+          loaded.push({
+            id: cols[0],
+            name: cols[1],
+            price: parseFloat(cols[2]) || 0,
+            stock: parseInt(cols[3], 10) || 0,
+            image: cols[4] || ""
+          });
+        }
+      });
+
+      PRODUCTS = loaded;
+      renderProducts();
+    } catch (err) {
+      grid.innerHTML = "";
+      var msg = document.createElement("div");
+      msg.className = "status-msg";
+      msg.textContent = "Could not load products right now. Please refresh or WhatsApp us at " + STORE_CONFIG.displayPhone;
+      grid.appendChild(msg);
+    }
+  }
+
+  function renderProducts() {
+    var grid = document.getElementById("product-grid");
+    grid.innerHTML = "";
+
+    if (PRODUCTS.length === 0) {
+      var msg = document.createElement("div");
+      msg.className = "status-msg";
+      msg.textContent = "No products available right now. Check back soon!";
+      grid.appendChild(msg);
+      return;
+    }
+
+    PRODUCTS.forEach(function(p) {
+      var currentQty = cart[p.id] || 0;
+      var isOut = p.stock <= 0;
+      var isMax = currentQty >= p.stock;
+
+      var card = document.createElement("div");
+      card.className = "card";
+
+      var img = document.createElement("img");
+      img.src = p.image;
+      img.alt = p.name;
+      img.onerror = function() { this.style.background = "#e6dfd5"; };
+      card.appendChild(img);
+
+      var body = document.createElement("div");
+      body.className = "card-body";
+
+      var topDiv = document.createElement("div");
+      var title = document.createElement("div");
+      title.className = "card-title";
+      title.textContent = p.name;
+      topDiv.appendChild(title);
+
+      if (!isOut && p.stock <= 5) {
+        var stockTag = document.createElement("div");
+        stockTag.className = "stock-tag";
+        stockTag.textContent = "Only " + p.stock + " left in stock";
+        topDiv.appendChild(stockTag);
+      }
+      body.appendChild(topDiv);
+
+      var footer = document.createElement("div");
+      footer.className = "card-footer";
+
+      var price = document.createElement("span");
+      price.className = "price";
+      price.textContent = "Rs. " + p.price + "/-";
+      footer.appendChild(price);
+
+      if (isOut) {
+        var outSpan = document.createElement("span");
+        outSpan.className = "out-of-stock";
+        outSpan.textContent = "Out of Stock";
+        footer.appendChild(outSpan);
+      } else {
+        var controls = document.createElement("div");
+        controls.className = "qty-controls";
+
+        var minusBtn = document.createElement("button");
+        minusBtn.className = "qty-btn";
+        minusBtn.textContent = "-";
+        minusBtn.disabled = currentQty === 0;
+        minusBtn.onclick = function() { updateQty(p.id, -1); };
+
+        var qtySpan = document.createElement("span");
+        qtySpan.textContent = currentQty;
+
+        var plusBtn = document.createElement("button");
+        plusBtn.className = "qty-btn";
+        plusBtn.textContent = "+";
+        plusBtn.disabled = isMax;
+        plusBtn.onclick = function() { updateQty(p.id, 1); };
+
+        controls.appendChild(minusBtn);
+        controls.appendChild(qtySpan);
+        controls.appendChild(plusBtn);
+        footer.appendChild(controls);
+      }
+
+      body.appendChild(footer);
+      card.appendChild(body);
+      grid.appendChild(card);
+    });
+  }
+
+  function updateQty(id, change) {
+    var product = PRODUCTS.find(function(p) { return p.id === id; });
+    if (!product) return;
+
+    var nextQty = (cart[id] || 0) + change;
+    cart[id] = Math.min(product.stock, Math.max(0, nextQty));
+    renderProducts();
+    renderCart();
+  }
+
+  function calculateShipping(pincode, subtotal) {
+    var cleanPin = pincode.replace(/\D/g, "");
+    if (cleanPin.length !== 6) {
+      return { valid: false, cost: 0, label: "" };
+    }
+    if (subtotal >= STORE_CONFIG.freeShippingAbove && subtotal > 0) {
+      return { valid: true, cost: 0, label: "Free Shipping Unlocked (Orders above Rs. " + STORE_CONFIG.freeShippingAbove + ")" };
+    }
+    var prefix3 = parseInt(cleanPin.substring(0, 3), 10);
+    if (prefix3 === 400) {
+      return { valid: true, cost: STORE_CONFIG.shippingMumbai, label: "Mumbai Local Delivery" };
+    } else if (prefix3 >= 401 && prefix3 <= 449) {
+      return { valid: true, cost: STORE_CONFIG.shippingMaharashtra, label: "Maharashtra & Goa Delivery" };
+    } else {
+      return { valid: true, cost: STORE_CONFIG.shippingRestOfIndia, label: "Rest of India Delivery" };
+    }
+  }
+
+  function renderCart() {
+    var summaryEl = document.getElementById("cart-summary");
+    var subtotalEl = document.getElementById("subtotal-price");
+    var shippingEl = document.getElementById("shipping-price");
+    var totalEl = document.getElementById("total-price");
+    var zoneLabelEl = document.getElementById("shipping-zone-label");
+
+    var subtotal = 0;
+    var lines = new Array();
+
+    PRODUCTS.forEach(function(p) {
+      var qty = cart[p.id] || 0;
+      if (qty > 0) {
+        subtotal += p.price * qty;
+        lines.push("• " + p.name + " (Quantity: " + qty + ") — Rs. " + (p.price * qty) + "/-");
+      }
+    });
+
+    summaryEl.innerHTML = "";
+    if (lines.length === 0) {
+      summaryEl.textContent = "Your cart is empty. Add candles above to begin.";
+      summaryEl.className = "empty-msg";
+    } else {
+      summaryEl.className = "";
+      lines.forEach(function(lineText) {
+        var div = document.createElement("div");
+        div.textContent = lineText;
+        summaryEl.appendChild(div);
+      });
+    }
+
+    var pincode = document.getElementById("cust-pincode").value.trim();
+    var shipInfo = calculateShipping(pincode, subtotal);
+
+    subtotalEl.textContent = "Rs. " + subtotal + "/-";
+
+    if (subtotal === 0) {
+      shippingEl.textContent = "Add items first";
+      zoneLabelEl.textContent = "";
+      totalEl.textContent = "Rs. 0/-";
+    } else if (!shipInfo.valid) {
+      shippingEl.textContent = "Enter 6-digit PIN";
+      zoneLabelEl.textContent = pincode.length > 0 ? "Please enter all 6 digits of your PIN code" : "";
+      totalEl.textContent = "Rs. " + subtotal + "/-";
+    } else {
+      shippingEl.textContent = shipInfo.cost === 0 ? "FREE" : "Rs. " + shipInfo.cost + "/-";
+      zoneLabelEl.textContent = shipInfo.label;
+      totalEl.textContent = "Rs. " + (subtotal + shipInfo.cost) + "/-";
+    }
+  }
+
+  function sendToWhatsApp() {
+    var name = document.getElementById("cust-name").value.trim();
+    var phone = document.getElementById("cust-phone").value.trim();
+    var address = document.getElementById("cust-address").value.trim();
+    var pincode = document.getElementById("cust-pincode").value.trim();
+
+    var subtotal = 0;
+    var itemLines = new Array();
+
+    PRODUCTS.forEach(function(p) {
+      var qty = cart[p.id] || 0;
+      if (qty > 0) {
+        subtotal += p.price * qty;
+        itemLines.push(p.id + " - " + p.name + " (Quantity : " + qty + ")");
+      }
+    });
+
+    if (itemLines.length === 0) {
+      alert("Please add at least one candle to your cart.");
+      return;
+    }
+
+    var shipInfo = calculateShipping(pincode, subtotal);
+    if (!shipInfo.valid) {
+      alert("Please enter a valid 6-digit postal code to calculate shipping.");
+      return;
+    }
+
+    if (!name || !phone || !address) {
+      alert("Please fill in your name, phone number, and delivery address.");
+      return;
+    }
+
+    var grandTotal = subtotal + shipInfo.cost;
+    var shippingText = shipInfo.cost === 0 ? "FREE" : "Rs. " + shipInfo.cost + "/-";
+
+    var message =
+      "Hi Sora & Scents, I would like to buy\n\n" +
+      itemLines.join("\n") + "\n" +
+      "Subtotal: Rs. " + subtotal + "/-\n" +
+      "Shipping (" + shipInfo.label + "): " + shippingText + "\n" +
+      "Total Price: Rs. " + grandTotal + "/-\n\n" +
+      "My details are\n" +
+	  "Name: " + name + "\n" +
+	  "Number: " + phone + "\n" +
+	  "Address: " + address + "\n" +
+	  "Postal code: " + pincode + "\n\n" +
+	  "Please confirm payment and send tracking details soon.";
+	var encodedText = encodeURIComponent(message);
+	var baseUrl = "https:" + SLASH + SLASH + "wa" + "." + "me" + SLASH;
+	var whatsappUrl = baseUrl + STORE_CONFIG.whatsappNumber + "?text=" + encodedText;
+	window.open(whatsappUrl, "_blank");
+	}
+loadProductsFromSheet();
