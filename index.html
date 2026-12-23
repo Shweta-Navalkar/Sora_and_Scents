@@ -108,95 +108,32 @@
   </div>
 </div>
 
+<script src="products.js"></script>
 <script>
   var SLASH = String.fromCharCode(47);
-  var DOMAIN = "docs" + "." + "google" + "." + "com";
-  var SHEET_HOST = "https:" + SLASH + SLASH + DOMAIN + SLASH + "spreadsheets" + SLASH + "d" + SLASH + "e" + SLASH;
-  var SHEET_ID = "2PACX-1vRrerC-J5CFno9wHYYhsiFvtTZTaiy6nrc-lW6bO3ttFFgKtRnChLFCWYB2PwdHq-bmSsebWPXeZgqi";
-  var SHEET_END = SLASH + "pub?gid=0&single=true&output=csv";
 
   var STORE_CONFIG = {
     storeName: "Sora & Scents",
     whatsappNumber: "919820701276",
     displayPhone: "+91 98207 01276",
     upiId: "ssn.shweta@ptyes",
-    googleSheetCsvUrl: "https:" + SLASH + SLASH + "api.allorigins.win" + SLASH + "raw?url=" + encodeURIComponent(SHEET_HOST + SHEET_ID + SHEET_END),
-    maxProductsToLoad: 0,
     shippingMumbai: 50,
     shippingMaharashtra: 80,
     shippingRestOfIndia: 120,
     freeShippingAbove: 799
   };
 
-  var PRODUCTS = new Array();
   var cart = {};
 
   document.getElementById("store-name").textContent = STORE_CONFIG.storeName;
   document.getElementById("display-upi").textContent = STORE_CONFIG.upiId;
   document.getElementById("display-phone").textContent = STORE_CONFIG.displayPhone;
 
-  function parseCSVRow(row) {
-    var result = new Array();
-    var current = "";
-    var inQuotes = false;
-    for (var i = 0; i < row.length; i++) {
-      var char = row.charAt(i);
-      if (char === '"') {
-        inQuotes = !inQuotes;
-      } else if (char === "," && !inQuotes) {
-        result.push(current.trim());
-        current = "";
-      } else {
-        current += char;
-      }
-    }
-    result.push(current.trim());
-    return result;
-  }
-
-  async function loadProductsFromSheet() {
-    var grid = document.getElementById("product-grid");
-    try {
-      var response = await fetch(STORE_CONFIG.googleSheetCsvUrl);
-      if (!response.ok) throw new Error("Network error");
-      var csvText = await response.text();
-      var rows = csvText.split(/\r?\n/).filter(function(r) { return r.trim() !== ""; });
-
-      var dataRows = rows.slice(1);
-      if (STORE_CONFIG.maxProductsToLoad > 0) {
-        dataRows = dataRows.slice(0, STORE_CONFIG.maxProductsToLoad);
-      }
-
-      var loaded = new Array();
-      dataRows.forEach(function(row) {
-        var cols = parseCSVRow(row);
-        if (cols[0] && cols[1] && cols[2]) {
-          loaded.push({
-            id: cols[0],
-            name: cols[1],
-            price: parseFloat(cols[2]) || 0,
-            stock: parseInt(cols[3], 10) || 0,
-            image: cols[4] || ""
-          });
-        }
-      });
-
-      PRODUCTS = loaded;
-      renderProducts();
-    } catch (err) {
-      grid.innerHTML = "";
-      var msg = document.createElement("div");
-      msg.className = "status-msg";
-      msg.textContent = "Could not load products right now. Please refresh or WhatsApp us at " + STORE_CONFIG.displayPhone;
-      grid.appendChild(msg);
-    }
-  }
-
   function renderProducts() {
     var grid = document.getElementById("product-grid");
     grid.innerHTML = "";
 
-    if (PRODUCTS.length === 0) {
+    if (typeof PRODUCTS === "undefined" || PRODUCTS.length === 0) {
       var msg = document.createElement("div");
       msg.className = "status-msg";
       msg.textContent = "No products available right now. Check back soon!";
@@ -401,14 +338,19 @@
       "Shipping (" + shipInfo.label + "): " + shippingText + "\n" +
       "Total Price: Rs. " + grandTotal + "/-\n\n" +
       "My details are\n" +
-	  "Name: " + name + "\n" +
-	  "Number: " + phone + "\n" +
-	  "Address: " + address + "\n" +
-	  "Postal code: " + pincode + "\n\n" +
-	  "Please confirm payment and send tracking details soon.";
-	var encodedText = encodeURIComponent(message);
-	var baseUrl = "https:" + SLASH + SLASH + "wa" + "." + "me" + SLASH;
-	var whatsappUrl = baseUrl + STORE_CONFIG.whatsappNumber + "?text=" + encodedText;
-	window.open(whatsappUrl, "_blank");
-	}
-loadProductsFromSheet();
+      "Name: " + name + "\n" +
+      "Number: " + phone + "\n" +
+      "Address: " + address + "\n" +
+      "Postal code: " + pincode + "\n\n" +
+      "Please confirm payment and send tracking details soon.";
+
+    var encodedText = encodeURIComponent(message);
+    var baseUrl = "https:" + SLASH + SLASH + "wa" + "." + "me" + SLASH;
+    var whatsappUrl = baseUrl + STORE_CONFIG.whatsappNumber + "?text=" + encodedText;
+    window.open(whatsappUrl, "_blank");
+  }
+
+  renderProducts();
+</script>
+</body>
+</html>
